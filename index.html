@@ -1,90 +1,360 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Christmas Magic – Santa AR</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <title>A Little Christmas Magic | Santa AR</title>
+
+  <!-- A-Frame and MindAR -->
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
   <style>
-    html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#071426; font-family:Arial,sans-serif; }
-    #intro { position:fixed; z-index:10; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px; box-sizing:border-box; color:white; text-align:center; background:radial-gradient(circle at 50% 35%,#294b65,#071426 70%); }
-    #intro h1 { font-size:clamp(30px,8vw,48px); margin:0 0 12px; }
-    #intro p { max-width:420px; line-height:1.5; color:#e7edf4; }
-    button { border:0; border-radius:999px; padding:15px 24px; margin:8px; font-size:16px; font-weight:700; background:#d9a441; color:#17202b; }
-    #status { position:fixed; z-index:8; top:14px; left:12px; right:12px; text-align:center; color:white; background:#071426cc; border-radius:12px; padding:10px; font-size:14px; pointer-events:none; }
-    #sound { position:fixed; z-index:9; bottom:22px; left:50%; transform:translateX(-50%); display:none; white-space:nowrap; }
-    a-scene { position:fixed; inset:0; }
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #071426;
+      font-family: Arial, sans-serif;
+    }
+
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      color: white;
+      background: radial-gradient(
+        circle at 50% 35%,
+        #294b65,
+        #071426 75%
+      );
+    }
+
+    #intro h1 {
+      font-size: clamp(30px, 8vw, 48px);
+      margin: 0 0 15px;
+    }
+
+    #intro p {
+      max-width: 420px;
+      line-height: 1.6;
+      color: #e7edf4;
+    }
+
+    #start {
+      border: none;
+      border-radius: 50px;
+      padding: 17px 30px;
+      margin-top: 20px;
+      background: #d9a441;
+      color: #17202b;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #start:disabled {
+      opacity: 0.6;
+    }
+
+    #status {
+      position: fixed;
+      z-index: 15;
+      top: 15px;
+      left: 12px;
+      right: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      color: white;
+      background: rgba(7, 20, 38, 0.85);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    #sound {
+      display: none;
+      position: fixed;
+      z-index: 16;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: none;
+      border-radius: 50px;
+      padding: 15px 25px;
+      background: #d9a441;
+      color: #17202b;
+      font-size: 15px;
+      font-weight: bold;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    a-scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
   </style>
 </head>
-<body>
-  <div id="intro">
-    <h1>🎄 A Little Christmas Magic</h1>
-    <p>Santa is waiting inside the poster. Tap below, allow camera access, then point your camera at the Christmas artwork.</p>
-    <button id="start">START THE MAGIC</button>
-    <p style="font-size:12px">Use a modern browser. Camera access requires HTTPS. Keep the poster flat and well lit.</p>
-  </div>
-  <div id="status" style="display:none">Find the Christmas poster with your camera…</div>
-  <button id="sound">🔊 Tap to hear Santa</button>
 
+<body>
+
+  <!-- INTRO SCREEN -->
+  <div id="intro">
+
+    <h1>🎄 A Little Christmas Magic</h1>
+
+    <p>
+      Santa is waiting inside the Christmas poster!
+
+      Tap below, allow camera access and point your camera
+      towards the Christmas artwork.
+
+      Let the magic begin!
+    </p>
+
+    <button id="start">
+      START THE MAGIC ✨
+    </button>
+
+    <p style="font-size:12px;">
+      Use a modern browser.
+      Camera access requires HTTPS.
+      Keep the poster flat and well lit.
+    </p>
+
+  </div>
+
+
+  <!-- STATUS MESSAGE -->
+  <div id="status" style="display:none;">
+    Find the Christmas poster with your camera...
+  </div>
+
+
+  <!-- SOUND BUTTON -->
+  <button id="sound">
+    🔊 Tap to hear Santa
+  </button>
+
+
+  <!-- AUGMENTED REALITY SCENE -->
   <a-scene
-    mindar-image="imageTargetSrc: ./assets/targets.mind; autoStart: false; uiScanning: no; maxTrack: 1"
+    mindar-image="
+      imageTargetSrc: ./assets/targets.mind;
+      autoStart: false;
+      uiScanning: no;
+      maxTrack: 1;
+    "
     color-space="sRGB"
-    renderer="colorManagement: true, physicallyCorrectLights: true"
+    renderer="colorManagement: true"
     vr-mode-ui="enabled: false"
-    device-orientation-permission-ui="enabled: false">
+    device-orientation-permission-ui="enabled: false"
+  >
+
+    <!-- VIDEO ASSET -->
     <a-assets>
-      <video id="santaVideo" src="./assets/santa.mp4" preload="auto" loop="true" muted="true" playsinline="true" webkit-playsinline="true" crossorigin="anonymous"></video>
+
+      <video
+        id="santaVideo"
+        src="./assets/santa.mp4"
+        preload="auto"
+        loop
+        muted
+        playsinline
+        webkit-playsinline
+        crossorigin="anonymous"
+      ></video>
+
     </a-assets>
-    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-    <a-entity id="posterTarget" mindar-image-target="targetIndex: 0">
-      <!-- Portrait video panel floats just above the centre of the printed poster. -->
-      <a-video src="#santaVideo" width="1.39" height="0.78" position="0 0 0.08"></a-video>
+
+
+    <!-- CAMERA -->
+    <a-camera
+      position="0 0 0"
+      look-controls="enabled: false"
+    ></a-camera>
+
+
+    <!-- POSTER IMAGE TARGET -->
+    <a-entity
+      id="posterTarget"
+      mindar-image-target="targetIndex: 0"
+    >
+
+      <!-- LANDSCAPE VIDEO PANEL: 16:9 -->
+      <a-video
+        src="#santaVideo"
+        width="0.85"
+        height="0.478"
+        position="0 0 0.08"
+      ></a-video>
+
     </a-entity>
+
   </a-scene>
 
+
+  <!-- JAVASCRIPT -->
   <script>
-    const startButton = document.getElementById('start');
-    const intro = document.getElementById('intro');
-    const statusBox = document.getElementById('status');
-    const soundButton = document.getElementById('sound');
-    const video = document.getElementById('santaVideo');
-    const scene = document.querySelector('a-scene');
-    const target = document.getElementById('posterTarget');
 
-    startButton.addEventListener('click', async () => {
-      intro.style.display = 'none';
-      statusBox.style.display = 'block';
+    const startButton =
+      document.getElementById("start");
+
+    const intro =
+      document.getElementById("intro");
+
+    const statusBox =
+      document.getElementById("status");
+
+    const soundButton =
+      document.getElementById("sound");
+
+    const video =
+      document.getElementById("santaVideo");
+
+    const scene =
+      document.querySelector("a-scene");
+
+    const target =
+      document.getElementById("posterTarget");
+
+
+    let cameraStarted = false;
+
+
+    // START CAMERA
+    startButton.addEventListener("click", async function () {
+
+      startButton.disabled = true;
+
+      statusBox.style.display = "block";
+      statusBox.textContent = "Starting camera...";
+
       try {
-        await scene.systems['mindar-image-system'].start();
-      } catch (err) {
-        statusBox.textContent = 'Camera could not start. Allow camera permission and reload this page.';
-        console.error(err);
+
+        await scene.systems["mindar-image-system"].start();
+
+        cameraStarted = true;
+
+        intro.style.display = "none";
+
+        statusBox.textContent =
+          "Find the Christmas poster with your camera...";
+
+      } catch (error) {
+
+        statusBox.textContent =
+          "Camera could not start. Check camera permission and HTTPS, then reload.";
+
+        startButton.disabled = false;
+
+        console.error("Camera error:", error);
+
       }
+
     });
 
-    target.addEventListener('targetFound', async () => {
-      statusBox.textContent = '✨ Santa has arrived!';
+
+    // WHEN POSTER IS RECOGNISED
+    target.addEventListener("targetFound", async function () {
+
+      statusBox.textContent =
+        "✨ Ho Ho Ho! Santa has arrived!";
+
       video.muted = true;
-      try { await video.play(); } catch (err) { soundButton.style.display = 'block'; }
-      soundButton.style.display = 'block';
-    });
 
-    target.addEventListener('targetLost', () => {
-      statusBox.textContent = 'Find the Christmas poster with your camera…';
-      video.pause();
-      soundButton.style.display = 'none';
-    });
+      soundButton.textContent =
+        "🔊 Tap to hear Santa";
 
-    soundButton.addEventListener('click', async () => {
-      video.muted = false;
+      soundButton.style.display = "block";
+
       try {
+
         await video.play();
-        soundButton.textContent = '🔇 Sound on';
-      } catch (err) {
-        soundButton.textContent = 'Tap again to enable sound';
+
+      } catch (error) {
+
+        statusBox.textContent =
+          "Santa found! Tap the sound button to start the video.";
+
+        console.error("Video playback error:", error);
+
       }
+
     });
+
+
+    // WHEN POSTER IS LOST
+    target.addEventListener("targetLost", function () {
+
+      statusBox.textContent =
+        "Find the Christmas poster with your camera...";
+
+      video.pause();
+
+      video.muted = true;
+
+      soundButton.style.display = "none";
+
+      soundButton.textContent =
+        "🔊 Tap to hear Santa";
+
+    });
+
+
+    // ENABLE SOUND
+    soundButton.addEventListener("click", async function () {
+
+      video.muted = false;
+
+      try {
+
+        await video.play();
+
+        soundButton.textContent =
+          "🔇 Sound on";
+
+      } catch (error) {
+
+        soundButton.textContent =
+          "Tap again to enable sound";
+
+        console.error("Sound error:", error);
+
+      }
+
+    });
+
+
+    // VIDEO LOADING ERROR
+    video.addEventListener("error", function () {
+
+      statusBox.textContent =
+        "Santa video could not load. Please refresh the experience.";
+
+      console.error("Video loading error:", video.error);
+
+    });
+
+
   </script>
+
 </body>
 </html>
